@@ -1,4 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import {
+  tocarStart,
+  tocarDespejar,
+  tocarClique,
+  tocarErro,
+  tocarVitoria,
+  tocarVitoriaFinal,
+  tocarCelebracaoFinal,
+  iniciarMusicaFundo,
+  pararMusicaFundo,
+} from './utils/sound';
+
 
 // --- Lógica Matemática Exata (Sem Float) ---
 const mdc = (a, b) => (b === 0 ? a : mdc(b, a % b));
@@ -86,6 +98,44 @@ export default function App() {
   const [despejando, setDespejando] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [modalVitoria, setModalVitoria] = useState(false);
+  const [somAtivo, setSomAtivo] = useState(true);
+
+  useEffect(() => {
+      if (!somAtivo) {
+        pararMusicaFundo();
+        return;
+      }
+
+      const liberarAudio = () => {
+        iniciarMusicaFundo();
+      };
+
+      iniciarMusicaFundo();
+      window.addEventListener('pointerdown', liberarAudio, { once: true });
+      window.addEventListener('keydown', liberarAudio, { once: true });
+
+      return () => {
+        window.removeEventListener('pointerdown', liberarAudio);
+        window.removeEventListener('keydown', liberarAudio);
+        pararMusicaFundo();
+      };
+    }, [somAtivo]);
+
+  useEffect(() => {
+      if (!modalVitoria || !somAtivo) return;
+
+      if (faseIndex === FASES.length - 1) {
+        tocarVitoriaFinal();
+      } else {
+        tocarVitoria();
+      }
+    }, [modalVitoria, somAtivo, faseIndex]);
+
+    useEffect(() => {
+    if (tela === 'concluido' && somAtivo) {
+      tocarCelebracaoFinal();
+    }
+  }, [tela, somAtivo]);
 
   const fase = FASES[faseIndex];
   const totalAtual = somarLista(selecionadas);
@@ -99,6 +149,7 @@ export default function App() {
 
     const proximoTotal = somarLista([...selecionadas, peca]);
     if (proximoTotal.num > proximoTotal.den) {
+      if (somAtivo) tocarErro();
       setFeedback({
         tipo: 'erro',
         texto: 'Essa dose transborda o frasco! Desfaça ou escolha um frasco menor.',
@@ -107,6 +158,7 @@ export default function App() {
     }
 
     setFeedback(null);
+    if (somAtivo) tocarDespejar();
     setDespejando({ ...peca, animId: crypto.randomUUID() });
 
     setTimeout(() => {
@@ -119,11 +171,13 @@ export default function App() {
   };
 
   const desfazer = () => {
+    if (somAtivo) tocarClique(300);
     setFeedback(null);
     setSelecionadas((prev) => prev.slice(0, -1));
   };
 
   const limpar = () => {
+    if (somAtivo) tocarClique(200);
     setFeedback(null);
     setSelecionadas([]);
   };
@@ -131,14 +185,17 @@ export default function App() {
   const validar = () => {
     const resultado = comparar(totalAtual, fase.meta);
     if (resultado === 0) {
+      if (somAtivo) tocarVitoria();
       setFeedback(null);
       setModalVitoria(true);
     } else if (resultado < 0) {
+      if (somAtivo) tocarErro();
       setFeedback({
         tipo: 'aviso',
         texto: `Quase lá! Você colocou ${totalAtual.num}/${totalAtual.den}, mas a meta é ${fase.meta.num}/${fase.meta.den}.`,
       });
     } else {
+      if (somAtivo) tocarErro();
       setFeedback({
         tipo: 'erro',
         texto: `Passou da meta! ${totalAtual.num}/${totalAtual.den} é maior que ${fase.meta.num}/${fase.meta.den}. Desfaça a última dose.`,
@@ -197,7 +254,13 @@ export default function App() {
           </p>
 
           <button
-            onClick={() => setTela('jogando')}
+            onClick={() => {
+              if (somAtivo) {
+                tocarStart();
+                iniciarMusicaFundo();
+              }
+              setTela('jogando');
+            }}
             className="btn-3d w-full py-4 px-8 bg-gradient-to-b from-amber-400 to-orange-500 border-b-[6px] border-orange-700 ring-4 ring-white rounded-2xl text-white text-2xl font-bold texto-jogo shadow-lg hover:brightness-105 cursor-pointer"
           >
             START
@@ -318,7 +381,7 @@ export default function App() {
       </div>
 
       {/* FRASCO TRAVADO NO MEIO DA MESA (Fora do fluxo do rodapé e do feedback) */}
-      <div className="absolute left-1/2 -translate-x-1/2 bottom-[21%] z-10 pointer-events-none flex flex-col items-center scale-100 sm:scale-150 origin-bottom">
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-[21%] z-10 pointer-events-none flex flex-col items-center scale-100 sm:scale-115 origin-bottom">
         <svg
           width={LARGURA_COPO + 20}
           height={ALTURA_COPO + 90}
