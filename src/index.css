@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+body {
+  font-family: 'Fredoka', sans-serif;
+}
+
+/* Contorno estilo jogo casual nos títulos e botões */
+.texto-jogo {
+  text-shadow:
+    -2px -2px 0 rgba(0, 0, 0, 0.35),
+     2px -2px 0 rgba(0, 0, 0, 0.35),
+    -2px  2px 0 rgba(0, 0, 0, 0.35),
+     2px  2px 0 rgba(0, 0, 0, 0.35),
+     0px  3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Botões 3D "gordinhos" com efeito de afundar ao clicar */
+.btn-3d {
+  transition: transform 0.1s ease, border-bottom-width 0.1s ease;
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(4px);
+}
+
+@keyframes inclinar-erlenmeyer {
+  0% { transform: translate(24px, -10px) rotate(0deg); opacity: 0; }
+  20% { transform: translate(0px, 0px) rotate(-105deg); opacity: 1; }
+  75% { transform: translate(0px, 0px) rotate(-112deg); opacity: 1; }
+  100% { transform: translate(16px, -12px) rotate(-20deg); opacity: 0; }
+}
+
+@keyframes cair-liquido {
+  0% { stroke-dashoffset: 220; opacity: 0; }
+  15% { stroke-dashoffset: 220; opacity: 1; }
+  75% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.anim-erlenmeyer {
+  transform-origin: 0px 0px;
+  animation: inclinar-erlenmeyer 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anim-jato {
+  stroke-dasharray: 220;
+  animation: cair-liquido 0.75s ease-out forwards;
+}
+
+@keyframes pop-estrela {
+  0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+  70% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.anim-bequer {
+  transform-origin: center;
+  animation: inclinar-bequer 0.55s ease-in-out forwards;
+}
+
+.anim-jato {
+  stroke-dasharray: 160;
+  animation: cair-liquido 0.55s ease-out forwards;
+}
+
+.anim-estrela {
+  animation: pop-estrela 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes flutuar-estrela {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+@keyframes cair-confete {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(260px) rotate(360deg); opacity: 0; }
+}
+
+.anim-estrela-final {
+  opacity: 0;
+  animation:
+    pop-estrela 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    flutuar-estrela 2.2s ease-in-out 0.6s infinite;
+}
+
+.anim-confete {
+  animation: cair-confete 2.4s ease-in infinite;
+}
