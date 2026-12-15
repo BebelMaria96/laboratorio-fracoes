@@ -1,19 +1,18 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light;
+}
+
 body {
   font-family: 'Fredoka', sans-serif;
 }
 
-/* Contorno estilo jogo casual nos títulos e botões */
+/* Sombra limpa nos títulos e botões sem duplicar a fonte no celular */
 .texto-jogo {
-  text-shadow:
-    -2px -2px 0 rgba(0, 0, 0, 0.35),
-     2px -2px 0 rgba(0, 0, 0, 0.35),
-    -2px  2px 0 rgba(0, 0, 0, 0.35),
-     2px  2px 0 rgba(0, 0, 0, 0.35),
-     0px  3px 0 rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(15, 23, 42, 0.45);
 }
-
 /* Botões 3D "gordinhos" com efeito de afundar ao clicar */
 .btn-3d {
   transition: transform 0.1s ease, border-bottom-width 0.1s ease;
